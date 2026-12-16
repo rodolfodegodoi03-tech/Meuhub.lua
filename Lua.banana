@@ -1,0 +1,388 @@
+--[[
+    🍌 Banana Style Hub — Blox Fruits
+    Versão Completa — Para hospedar no GitHub
+    Organizado para evitar conflitos e bugs
+]]
+
+-- =============================================
+-- SISTEMA DE PREVENÇÃO DE CONFLITOS
+-- =============================================
+local EstadoAtivo = {
+    Farm = nil,
+    Movimento = nil,
+    EventoMar = nil,
+    Trial = false
+}
+
+local Conexoes = {}
+local Corrotinas = {}
+
+local function PararTudo()
+    EstadoAtivo.Farm = nil
+    EstadoAtivo.Movimento = nil
+    EstadoAtivo.EventoMar = nil
+    EstadoAtivo.Trial = false
+    
+    for _,c in pairs(Conexoes) do
+        pcall(function() c:Disconnect() end)
+    end
+    Conexoes = {}
+    
+    for _,c in pairs(Corrotinas) do
+        pcall(function() task.cancel(c) end)
+    end
+    Corrotinas = {}
+end
+
+local function PodeLigar(tipo, nome)
+    if tipo == "Farm" then
+        if EstadoAtivo.Farm then
+            return false
+        end
+        if EstadoAtivo.Trial then
+            return false
+        end
+    elseif tipo == "Movimento" then
+        if EstadoAtivo.Movimento then
+            return false
+        end
+    elseif tipo == "EventoMar" then
+        if EstadoAtivo.EventoMar then
+            return false
+        end
+    elseif tipo == "Trial" then
+        if EstadoAtivo.Farm or EstadoAtivo.EventoMar then
+            return false
+        end
+    end
+    return true
+end
+
+-- =============================================
+-- BIBLIOTECA DA INTERFACE
+-- =============================================
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- =============================================
+-- JANELA PRINCIPAL
+-- =============================================
+local Window = Rayfield:CreateWindow({
+    Name = "🍌 Banana Style Hub",
+    LoadingTitle = "Carregando...",
+    LoadingSubtitle = "Versão Completa",
+    Theme = "Default",
+    DisableRayfieldPrompts = true,
+    DisableBuildWarnings = true,
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "BananaStyleHub",
+        FileName = "Configuracoes"
+    }
+})
+-- =============================================
+-- 1️⃣ ABA INFO & STATUS
+-- =============================================
+local AbaInfo = Window:CreateTab("📊 Info & Status", 4483362458)
+AbaInfo:CreateSection("Status do Jogo")
+
+AbaInfo:CreateToggle({Name = "Time Zone / Game Time", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Mirage Island Status", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Kitsune Island", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Prehistoric Island", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Frozen Dimension", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Cake Prince Status", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Rip Indra", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Dough King", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Full Moon (Lua Cheia)", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Moon Phase", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Blue Gear Status", CurrentValue = false, Callback = function(v) end})
+AbaInfo:CreateToggle({Name = "Mirror Fractal Status", CurrentValue = false, Callback = function(v) end})
+
+AbaInfo:CreateSection("Server & Trial")
+AbaInfo:CreateButton({Name = "Input JobId", Callback = function() end})
+AbaInfo:CreateButton({Name = "Join JobId", Callback = function() end})
+AbaInfo:CreateToggle({Name = "Server Search (Buscar Lua Cheia)", CurrentValue = false, Callback = function(v) end})
+-- =============================================
+-- 2️⃣ ABA FARMING
+-- =============================================
+local AbaFarm = Window:CreateTab("🌾 Farming", 4483362458)
+AbaFarm:CreateSection("Auto Farm Principal")
+
+AbaFarm:CreateToggle({Name = "Stack Farming", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Level", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("Farm", "Level") then return end
+        EstadoAtivo.Farm = "Level"
+    else
+        EstadoAtivo.Farm = nil
+    end
+end})
+AbaFarm:CreateToggle({Name = "Auto Farm Nearest", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("Farm", "Nearest") then return end
+        EstadoAtivo.Farm = "Nearest"
+    else
+        EstadoAtivo.Farm = nil
+    end
+end})
+AbaFarm:CreateToggle({Name = "Auto Factory Raid", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Pirate Raid", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Ectoplasm", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Chest", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Chest Bypass", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateButton({Name = "🛑 STOP ALL ITEMS", Callback = function()
+    PararTudo()
+end})
+AbaFarm:CreateToggle({Name = "Auto Farm Berry", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Berry + Hop", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Select Mob", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Kill Mob", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Select Island", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm All Island", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Elite", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Elite + Hop", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Attack Rip Indra", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Unlocked Haki", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Cake Prince", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Accept Quests", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Summon Cake Prince", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Dough King [Fully]", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Dough King", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Dough King + Hop", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Bone", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Soul Reaper", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Random Bones", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Try Luck Gravestone", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Pray Gravestone", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Boss TOTS", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Summon Boss", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Choose Material", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Materials", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Select Boss", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Boss", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm All Boss", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "NPC Health % / Switch Weapon", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Select Skills to Use", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Mastery Fruits", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Mastery Gun", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Mastery All Sword", CurrentValue = false, Callback = function(v) end})
+AbaFarm:CreateToggle({Name = "Auto Farm Magnet Token", CurrentValue = false, Callback = function(v) end})
+-- =============================================
+-- 3️⃣ ABA SETTING
+-- =============================================
+local AbaSetting = Window:CreateTab("⚙️ Setting", 4483362458)
+AbaSetting:CreateSection("Configurações")
+
+AbaSetting:CreateToggle({Name = "Fast Attack", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Bring Mobs", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Hop Server with Time", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateSlider({Name = "Hop Delay (Minutos)", Range = {1,30}, Increment = 1, CurrentValue = 5, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Set Spawn Point", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Turn on Buso (Haki Armadura)", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Haki Observation", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Turn on Race V3", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Turn on Race V4", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Turn on Spin xyz", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Safe Mode", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Remove Hit VFX", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Remove Death & Respawn VFX", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Disable Notify", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Anti AFK", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "Auto Anti-Admin Join Server", CurrentValue = false, Callback = function(v) end})
+AbaSetting:CreateToggle({Name = "No Frog", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 4️⃣ ABA SEA EVENT
+-- =============================================
+local AbaSea = Window:CreateTab("🌊 Sea Event", 4483362458)
+AbaSea:CreateSection("Eventos Marítimos")
+
+AbaSea:CreateToggle({Name = "Auto Terror Shark (Shark Anchor)", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("EventoMar", "TerrorShark") then return end
+        EstadoAtivo.EventoMar = "TerrorShark"
+    else
+        EstadoAtivo.EventoMar = nil
+    end
+end})
+AbaSea:CreateToggle({Name = "Auto Sea Beast", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Leviathan", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Start Leviathan", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Attack Multi Segments Leviathan", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Destroy Rocks (Leviathan)", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Pirate Ship", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Pesca", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Select Fishing Rod", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Procurar Ilha Miragem", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Prehistoric Island", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Auto Kitsune Island", CurrentValue = false, Callback = function(v) end})
+AbaSea:CreateToggle({Name = "Select Weapon for Sea Event", CurrentValue = false, Callback = function(v) end})
+-- =============================================
+-- 5️⃣ ABA FRUIT & RAID
+-- =============================================
+local AbaRaid = Window:CreateTab("🍎 Fruit & Raid", 4483362458)
+AbaRaid:CreateSection("Frutas e Raids")
+
+AbaRaid:CreateToggle({Name = "Auto Raid", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Select Raid", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Aura Kill (Raid)", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Auto Farm Fruit", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Random Devil Fruit", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Auto Store Fruit", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Fruit Sniper", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Buy Fruit", CurrentValue = false, Callback = function(v) end})
+AbaRaid:CreateToggle({Name = "Solo Raid", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 6️⃣ ABA UPGRADE RACE — TRIAL COMPLETA!
+-- =============================================
+local AbaRace = Window:CreateTab("🐉 Upgrade Race", 4483362458)
+AbaRace:CreateSection("Raça V4 / TRIAL")
+
+AbaRace:CreateToggle({Name = "Auto Trial (Fully)", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("Trial", "Completa") then return end
+        EstadoAtivo.Trial = true
+    else
+        EstadoAtivo.Trial = false
+    end
+end})
+AbaRace:CreateToggle({Name = "Auto Kill Player in Trial", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Survive Trial", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Dodge Trial Attacks", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "
+Auto Complete Trial Puzzle", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Get Fully Cyborg", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Get Cyborg Hop", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Get Ghoul Hop", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Blue Gear", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Mirror Fractal", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Puzzle Race V4", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Up Race V1/V2/V3/V4", CurrentValue = false, Callback = function(v) end})
+AbaRace:CreateToggle({Name = "Auto Draco Race V4", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 7️⃣ ABA VOLCANO EVENT
+-- =============================================
+local AbaVolcano = Window:CreateTab("🌋 Volcano Event", 4483362458)
+AbaVolcano:CreateSection("Vulcão")
+
+AbaVolcano:CreateToggle({Name = "Auto Crafting Volcanic Magnet", CurrentValue = false, Callback = function(v) end})
+AbaVolcano:CreateToggle({Name = "Auto Farm Itens do Vulcão", CurrentValue = false, Callback = function(v) end})
+AbaVolcano:CreateButton({Name = "Teleporte para o Vulcão", Callback = function() end})
+
+-- =============================================
+-- 8️⃣ ABA ESP
+-- =============================================
+local AbaESP = Window:CreateTab("👁️ ESP", 4483362458)
+AbaESP:CreateSection("Visualização")
+
+AbaESP:CreateToggle({Name = "ESP Players", CurrentValue = false, Callback = function(v) end})
+AbaESP:CreateToggle({Name = "ESP Frutas", CurrentValue = false, Callback = function(v) end})
+AbaESP:CreateToggle({Name = "ESP Baús", CurrentValue = false, Callback = function(v) end})
+AbaESP:CreateToggle({Name = "ESP Chefes", CurrentValue = false, Callback = function(v) end})
+AbaESP:CreateToggle({Name = "ESP Materiais", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 9️⃣ ABA PVP
+-- =============================================
+local AbaPvP = Window:CreateTab("🎯 PvP", 4483362458)
+AbaPvP:CreateSection("Combate")
+
+AbaPvP:CreateToggle({Name = "Aimbot", CurrentValue = false, Callback = function(v) end})
+AbaPvP:CreateToggle({Name = "Silent Aim", CurrentValue = false, Callback = function(v) end})
+AbaPvP:CreateToggle({Name = "Hitbox Expander", CurrentValue = false, Callback = function(v) end})
+AbaPvP:CreateToggle({Name = "Reach", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 🔟 ABA TELEPORT
+-- =============================================
+local AbaTeleport = Window:CreateTab("🌀 Teleport", 4483362458)
+AbaTeleport:CreateSection("Teleporte")
+
+AbaTeleport:CreateButton({Name = "Teleport Old World", Callback = function() end})
+AbaTeleport:CreateButton({Name = "Teleport New World", Callback = function() end})
+AbaTeleport:CreateButton({Name = "Teleport Third Sea", Callback = function() end})
+AbaTeleport:CreateButton({Name = "Teleport Mirage", Callback = function() end})
+AbaTeleport:CreateButton({Name = "Teleport Ancient Clock", Callback = function() end})
+
+-- =============================================
+-- 1️⃣1️⃣ ABA MISC
+-- =============================================
+local AbaMisc = Window:CreateTab("🎒 Misc", 4483362458)
+AbaMisc:CreateSection("Outros")
+
+AbaMisc:CreateToggle({Name = "Get and Upgrade Item", CurrentValue = false, Callback = function(v) end})
+AbaMisc:CreateToggle({Name = "Buy Dual Flintlock", CurrentValue = false, Callback = function(v) end})
+AbaMisc:CreateToggle({Name = "Buy Cannon", CurrentValue = false, Callback = function(v) end})
+AbaMisc:CreateToggle({Name = "No Frog", CurrentValue = false, Callback = function(v) end})
+AbaMisc:CreateButton({Name = "Redeem Code", Callback = function() end})
+
+-- =============================================
+-- 1️⃣2️⃣ ABA FISHING
+-- =============================================
+local AbaFishing = Window:CreateTab("🎣 Fishing", 4483362458)
+AbaFishing:CreateSection("Pesca")
+
+AbaFishing:CreateToggle({Name = "Auto Fish", CurrentValue = false, Callback = function(v) end})
+AbaFishing:CreateToggle({Name = "Select Fish", CurrentValue = false, Callback = function(v) end})
+AbaFishing:CreateToggle({Name = "Auto Farm Shark", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 1️⃣3️⃣ ABA QUEST & ITEM
+-- =============================================
+local AbaQuest = Window:CreateTab("📜 Quest & Item", 4483362458)
+AbaQuest:CreateSection("Missões e Itens")
+
+AbaQuest:CreateToggle({Name = "Auto Accept Quest", CurrentValue = false, Callback = function(v) end})
+AbaQuest:CreateToggle({Name = "Auto Complete Quest", CurrentValue = false, Callback = function(v) end})
+AbaQuest:CreateToggle({Name = "Auto Pickup Item", CurrentValue = false, Callback = function(v) end})
+AbaQuest:CreateToggle({Name = "Auto Upgrade Item", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 1️⃣4️⃣ ABA DUNGEON
+-- =============================================
+local AbaDungeon = Window:CreateTab("🏰 Dungeon", 4483362458)
+AbaDungeon:CreateSection("Masmorras")
+
+AbaDungeon:CreateToggle({Name = "Auto Join Dungeon", CurrentValue = false, Callback = function(v) end})
+AbaDungeon:CreateToggle({Name = "Auto Attack Dungeon", CurrentValue = false, Callback = function(v) end})
+AbaDungeon:CreateToggle({Name = "Auto passa os andares", CurrentValue = false, Callback = function(v) end})
+
+-- =============================================
+-- 1️⃣5️⃣ ABA WEBHOOK
+-- =============================================
+local AbaWebhook = Window:CreateTab("📡 Webhook", 4483362458)
+AbaWebhook:CreateSection("Notificações Discord")
+
+AbaWebhook:CreateToggle({Name = "Notificar Frutas Raras", CurrentValue = false, Callback = function(v) end})
+AbaWebhook:CreateToggle({Name = "Notificar Chefes", CurrentValue = false, Callback = function(v) end})
+AbaWebhook:CreateToggle({Name = "Notificar Ilhas Raras", CurrentValue = false, Callback = function(v) end})
+AbaWebhook:CreateToggle({Name = "Notificar Terror Shark/Sea Beast", CurrentValue = false, Callback = function(v) end})
+AbaWebhook:CreateButton({Name = "Configurar Webhook URL", Callback = function() end})
+
+-- =============================================
+-- 1️⃣6️⃣ ABA LOCAL PLAYER
+-- =============================================
+local AbaPlayer = Window:CreateTab("👤 Local Player", 4483362458)
+AbaPlayer:CreateSection("Seu Personagem")
+
+AbaPlayer:CreateToggle({Name = "Fly", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("Movimento", "Fly") then return end
+        EstadoAtivo.Movimento = "Fly"
+    else
+        EstadoAtivo.Movimento = nil
+    end
+end})
+AbaPlayer:CreateToggle({Name = "NoClip", CurrentValue = false, Callback = function(v)
+    if v then
+        if not PodeLigar("Movimento", "NoClip") then return end
+        EstadoAtivo.Movimento = "NoClip"
+    else
+        EstadoAtivo.Movimento = nil
+    end
+end})
+AbaPlayer:CreateToggle({Name = "Speed", CurrentValue = false, Callback = function(v) end})
+AbaPlayer:CreateToggle({Name = "Infinite Jump", CurrentValue = false, Callback = function(v) end})
+AbaPlayer:CreateToggle({Name = "Teleport Menu", CurrentValue = false, Callback = function(v) end})
